@@ -450,7 +450,36 @@ body {
   }
 }
 
+@keyframes mind-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.mind-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mind-pulse 2.8s ease-out infinite;
+}
+@keyframes mind-trail {
+  from {
+    stroke-dashoffset: 71;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mind-trail {
+  animation: mind-trail 6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mind-pulse,
+  .mind-trail,
   .landing-spin,
   .landing-boxcycle,
   .landing-readline,
