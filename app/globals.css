@@ -386,6 +386,13 @@ body {
   }
 }
 
+.hl-start:hover {
+  color: #fff !important;
+}
+.hl-start:hover span,
+.hl-start:focus-visible span {
+  animation: none !important;
+}
 .hl-btn-primary {
   transition:
     transform 0.12s ease,
