@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { Badge, Card, Kicker, MetaTile, Tag, TextLink } from "@/components/ui";
+import { Badge, Button, Card, Kicker, MetaTile, Tag, TextLink } from "@/components/ui";
+import type { Room } from "@/lib/hoops-lab/rooms";
 
 type Meta = { k: string; v: string };
 type Project = {
+  id: Room;
   n: string;
   title: string;
   tag: string;
@@ -18,6 +20,7 @@ type Project = {
 
 const PROJECTS: Project[] = [
   {
+    id: "shot-quality",
     n: "01",
     title: "Shot Quality Model",
     tag: "xFG",
@@ -34,6 +37,7 @@ const PROJECTS: Project[] = [
     links: [{ label: "Notebook" }, { label: "Write-up" }],
   },
   {
+    id: "game-prediction",
     n: "02",
     title: "Game Prediction Engine",
     tag: "",
@@ -49,6 +53,7 @@ const PROJECTS: Project[] = [
     links: [{ label: "Details" }],
   },
   {
+    id: "trade-value",
     n: "03",
     title: "Trade Value Predictor",
     tag: "",
@@ -63,6 +68,7 @@ const PROJECTS: Project[] = [
     links: [{ label: "Details" }],
   },
   {
+    id: "play-clustering",
     n: "04",
     title: "Play-by-Play Clustering",
     tag: "",
@@ -78,6 +84,7 @@ const PROJECTS: Project[] = [
     links: [{ label: "Details" }],
   },
   {
+    id: "draft-projection",
     n: "05",
     title: "Draft Class Projection",
     tag: "",
@@ -312,6 +319,9 @@ export default function ProjectsSection() {
               ))}
             </div>
             <div className="flex gap-[18px] flex-wrap mt-[22px] items-center">
+              <Button href="/hoops-lab/play/shot-quality">
+                Play against the model
+              </Button>
               {featured.links.map((l) =>
                 l.href ? (
                   <TextLink key={l.label} href={l.href} arrow>
@@ -376,7 +386,11 @@ export default function ProjectsSection() {
 
         <div className="flex flex-col gap-[22px] mt-7">
           {rest.map((p) => (
-            <Card key={p.n} className="hl-card">
+            <Card
+              key={p.n}
+              id={p.id}
+              className="hl-card scroll-mt-[calc(var(--nav-h)+24px)]"
+            >
               <div className="p-[clamp(24px,3.5vw,36px)] flex gap-8 flex-wrap">
                 <div className="shrink-0 font-[family-name:var(--font-serif)] text-[clamp(44px,6vw,64px)] leading-[0.8] text-[#e3d7bf]">
                   {p.n}
@@ -402,6 +416,12 @@ export default function ProjectsSection() {
                       </Tag>
                     ))}
                   </div>
+                  <a
+                    href={`/hoops-lab/play/${p.id}`}
+                    className="inline-block mt-5 font-[family-name:var(--font-mono)] text-[12px] tracking-[var(--ls-label)] text-[var(--ink)] no-underline pb-[3px] border-b border-[var(--ink)] transition-colors duration-200 hover:text-[var(--blue)] hover:border-[var(--blue)]"
+                  >
+                    See its place in the arena <span aria-hidden>→</span>
+                  </a>
                 </div>
               </div>
             </Card>

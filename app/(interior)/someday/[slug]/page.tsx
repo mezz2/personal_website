@@ -15,7 +15,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const item = somedayItems.find((i) => i.slug === slug);
-  return item ? { title: item.title, description: item.description } : {};
+  if (!item) notFound();
+  return { title: item.title, description: item.description };
 }
 
 export default async function SomedayItemPage({
