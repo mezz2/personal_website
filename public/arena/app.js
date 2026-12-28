@@ -131,6 +131,8 @@ function route() {
     if (a.pathname === pathTo(where)) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   $("pick").value = where || "";
+  $("read").href = `/hoops-lab#${where || "projects"}`;
+  $("play").href = pathTo(where);
   $("notice").textContent =
     where && where !== "shot-quality"
       ? "Sample values, not real data"

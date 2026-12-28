@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ModeSwitch } from "@/components/hoops-lab/mode-switch";
+import { modeLinks } from "@/lib/hoops-lab/mode";
 import { resolveNavActive, type NavActive } from "@/lib/nav";
 
 const LINKS: { id: NavActive; href: string; label: string }[] = [
@@ -28,6 +30,7 @@ function linkClass(
 export default function Navbar() {
   const pathname = usePathname();
   const active = resolveNavActive(pathname);
+  const mode = modeLinks(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -42,7 +45,7 @@ export default function Navbar() {
   return (
     <>
       <nav className="sticky top-0 z-50 flex items-center gap-8 px-6 h-[var(--nav-h)] bg-[rgba(244,241,234,0.88)] backdrop-blur-[8px] border-b border-[var(--line)]">
-        <div className="hidden sm:flex items-center gap-8">
+        <div className="hidden sm:flex items-center gap-5 md:gap-8 whitespace-nowrap">
           {LINKS.map((link) => (
             <Link
               key={link.id}
@@ -64,9 +67,15 @@ export default function Navbar() {
           Riley Meredith
         </Link>
 
+        {mode ? (
+          <div className="ml-auto">
+            <ModeSwitch {...mode} />
+          </div>
+        ) : null}
+
         <button
           type="button"
-          className="sm:hidden ml-auto -mr-2.5 p-2.5 font-[family-name:var(--font-mono)] text-[rgba(0,0,0,0.45)] hover:text-[var(--blue)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]"
+          className={`sm:hidden ${mode ? "-ml-5" : "ml-auto"} -mr-2.5 p-2.5 font-[family-name:var(--font-mono)] text-[rgba(0,0,0,0.45)] hover:text-[var(--blue)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]`}
           onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"

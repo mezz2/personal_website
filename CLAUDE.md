@@ -43,10 +43,11 @@ app/
 
 components/
   ui/ — design-system primitives
-  navbar.tsx, landing/*, basketball-hero.tsx, projects-section.tsx
+  navbar.tsx, landing/*, projects-section.tsx
   shelf-row.tsx, book-detail-panel.tsx
-  hoops-lab/ — charts for a draft page that only opens in `npm run dev`
+  hoops-lab/ — video hero, Read/Play switch, and charts for the draft article (only opens in `npm run dev`)
 
+public/hoops-lab/ — the hero video, rendered in Blender, and its still
 public/arena/ — the 3D arena at /hoops-lab/play and /hoops-lab/play/<room> (plain ES modules, see docs/arena.md)
 lib/hoops-lab/ — the room list, and typed access to the arena's model and saved results
 
@@ -59,4 +60,4 @@ styles/tokens/ — colors, typography, spacing, effects
 - No `console.log` left in production code.
 - Prefer editing existing files over creating new ones.
 - New surfaces follow Paper + blue; do not reintroduce orange outside the Hoops hero and arena.
-- Canvas sprites in `basketball-hero.tsx` use `fillRect` pixel blocks; animation loop uses refs, not state.
+- Publish a Hoops Lab article by turning off its `draft` flag in `lib/hoops-lab/articles.ts`. The Read links appear by themselves.

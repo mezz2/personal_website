@@ -158,7 +158,7 @@
         border-radius: 6px;
         font-size: 16px;
       }
-      @media (max-width: 1180px) {
+      @media (max-width: 1270px) {
         .top nav {
           display: none;
         }
@@ -177,7 +177,37 @@
           gap: 10px;
           padding: 0 12px;
         }
+      }
+      .mode {
+        display: flex;
+        flex: none;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: #ffffff24;
+      }
+      .mode a {
+        display: grid;
+        place-items: center;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        color: #e8e0d4;
+        text-decoration: none;
+      }
+      .mode a:hover {
+        color: #fff;
+      }
+      .mode a[aria-current] {
+        background: var(--or);
+        color: #190b00;
+      }
+      @media (max-width: 560px) {
         .top .home {
+          display: none;
+        }
+        .mode a {
+          padding: 0 12px;
           font-size: 13px;
         }
       }
@@ -673,6 +703,10 @@
         aria-label="Choose a place in the arena"
       ></select>
       <button id="snd" aria-pressed="false">Sound off</button>
+      <div class="mode" role="group" aria-label="Read or play">
+        <a id="read" href="/hoops-lab#projects">Read</a>
+        <a id="play" href="/hoops-lab/play" aria-current="page">Play</a>
+      </div>
     </header>
     <p class="notice" id="notice"></p>
     <main>
