@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { Badge, Button, Card, Kicker, MetaTile, Tag, TextLink } from "@/components/ui";
+import { Badge, Button, Card, Kicker, MetaTile, Tag } from "@/components/ui";
 import type { Room } from "@/lib/hoops-lab/rooms";
 
+type Articles = Partial<Record<Room, string | null>>;
 type Meta = { k: string; v: string };
 type Project = {
   id: Room;
@@ -15,7 +16,7 @@ type Project = {
   question: string;
   desc: string;
   meta: Meta[];
-  links: { label: string; href?: string }[];
+  room: string;
 };
 
 const PROJECTS: Project[] = [
@@ -34,7 +35,7 @@ const PROJECTS: Project[] = [
       { k: "Metric", v: "Log loss + calibration" },
       { k: "Target", v: "4 weeks to v1" },
     ],
-    links: [{ label: "Notebook" }, { label: "Write-up" }],
+    room: "the court",
   },
   {
     id: "game-prediction",
@@ -50,7 +51,7 @@ const PROJECTS: Project[] = [
       { k: "Builds on", v: "01 · Shot Quality" },
       { k: "Inputs", v: "Pace, ORtg/DRtg, rest, travel" },
     ],
-    links: [{ label: "Details" }],
+    room: "the control room",
   },
   {
     id: "trade-value",
@@ -65,7 +66,7 @@ const PROJECTS: Project[] = [
       { k: "Builds on", v: "01 · production signal" },
       { k: "Approach", v: "WAR-style, from scratch" },
     ],
-    links: [{ label: "Details" }],
+    room: "the front office",
   },
   {
     id: "play-clustering",
@@ -81,7 +82,7 @@ const PROJECTS: Project[] = [
       { k: "Method", v: "Unsupervised clustering" },
       { k: "Feeds", v: "02 · 03" },
     ],
-    links: [{ label: "Details" }],
+    room: "the film room",
   },
   {
     id: "draft-projection",
@@ -97,7 +98,7 @@ const PROJECTS: Project[] = [
       { k: "Requires", v: "Infra from 01–04" },
       { k: "Type", v: "Projection model" },
     ],
-    links: [{ label: "Details" }],
+    room: "the draft theatre",
   },
 ];
 
@@ -234,7 +235,20 @@ function ShotChart() {
   );
 }
 
-export default function ProjectsSection() {
+const note =
+  "font-[family-name:var(--font-mono)] text-[12px] leading-[1.5] text-[var(--ink-muted)]";
+
+function ReadAction({ href }: { href?: string | null }) {
+  return href ? (
+    <Button href={href} variant="secondary">
+      Read the write-up
+    </Button>
+  ) : (
+    <span className={note}>Write-up still to come</span>
+  );
+}
+
+export default function ProjectsSection({ articles }: { articles: Articles }) {
   const rootRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -268,7 +282,7 @@ export default function ProjectsSection() {
     <section
       ref={rootRef}
       id="projects"
-      className="relative bg-gradient-to-b from-[var(--paper-warm)] to-[var(--paper-deep)] px-[var(--pad-gutter)] py-[var(--pad-section)] font-[family-name:var(--font-serif)]"
+      className="relative scroll-mt-[var(--nav-h)] bg-gradient-to-b from-[var(--paper-warm)] to-[var(--paper-deep)] px-[var(--pad-gutter)] py-[var(--pad-section)] font-[family-name:var(--font-serif)]"
     >
       <div className="max-w-[var(--content-max)] mx-auto">
         <div
@@ -280,15 +294,20 @@ export default function ProjectsSection() {
             Five projects, one data stack.
           </h2>
           <p className="text-[clamp(15px,1.8vw,18px)] leading-[1.6] text-[var(--ink-body)] m-0 mt-5 text-pretty">
-            Each project builds on the last — shot quality feeds game
-            prediction, which feeds trade value. Start with the foundation and
-            watch the stack compound.
+            I&apos;m building data science skills through my passion for the
+            NBA. Each project builds on the last: shot quality feeds game
+            prediction, which feeds trade value. Each one also has its own room
+            in the arena.
           </p>
         </div>
 
         <div
+          id={featured.id}
+          className="scroll-mt-[calc(var(--nav-h)+32px)] mt-[clamp(44px,6vw,72px)]"
+        />
+        <div
           data-reveal
-          className="flex gap-[clamp(32px,5vw,56px)] flex-wrap items-start mt-[clamp(44px,6vw,72px)] transition-[opacity,transform] duration-700"
+          className="flex gap-[clamp(32px,5vw,56px)] flex-wrap items-start transition-[opacity,transform] duration-700"
         >
           <div className="flex-1 basis-[380px] min-w-[300px]">
             <div className="flex items-start gap-4 flex-wrap">
@@ -319,23 +338,10 @@ export default function ProjectsSection() {
               ))}
             </div>
             <div className="flex gap-[18px] flex-wrap mt-[22px] items-center">
-              <Button href="/hoops-lab/play/shot-quality">
+              <Button href={`/hoops-lab/play/${featured.id}`}>
                 Play against the model
               </Button>
-              {featured.links.map((l) =>
-                l.href ? (
-                  <TextLink key={l.label} href={l.href} arrow>
-                    {l.label}
-                  </TextLink>
-                ) : (
-                  <span
-                    key={l.label}
-                    className="font-[family-name:var(--font-mono)] text-[13px] text-[var(--ink-ghost)]"
-                  >
-                    {l.label} · coming soon
-                  </span>
-                ),
-              )}
+              <ReadAction href={articles[featured.id]} />
             </div>
           </div>
 
@@ -384,44 +390,46 @@ export default function ProjectsSection() {
           <span className="flex-1 h-px bg-[var(--line-warm-soft)]" />
         </div>
 
-        <div className="flex flex-col gap-[22px] mt-7">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] mt-7">
           {rest.map((p) => (
             <Card
               key={p.n}
               id={p.id}
-              className="hl-card scroll-mt-[calc(var(--nav-h)+24px)]"
+              hover={false}
+              className="scroll-mt-[calc(var(--nav-h)+24px)]"
             >
-              <div className="p-[clamp(24px,3.5vw,36px)] flex gap-8 flex-wrap">
-                <div className="shrink-0 font-[family-name:var(--font-serif)] text-[clamp(44px,6vw,64px)] leading-[0.8] text-[#e3d7bf]">
-                  {p.n}
+              <div className="h-full p-[clamp(24px,3vw,34px)] flex flex-col">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-[family-name:var(--font-mono)] text-[12px] tracking-[var(--ls-label)] text-[var(--ink-muted)]">
+                    {p.n}
+                  </span>
+                  <Badge status="idle">{p.status}</Badge>
                 </div>
-                <div className="flex-1 basis-[320px] min-w-[240px]">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h3 className="font-[family-name:var(--font-serif)] font-normal text-[clamp(26px,3.2vw,36px)] leading-[1.06] m-0 text-[var(--ink-deep)]">
-                      {p.title}
-                    </h3>
-                    <Badge status="idle">{p.status}</Badge>
-                  </div>
-                  <p className="text-[clamp(16px,1.9vw,19px)] leading-[1.45] text-[var(--ink-deep)] m-0 mt-3.5 border-l-[3px] border-[var(--blue)] pl-3.5 text-pretty">
-                    {p.question}
-                  </p>
-                  <p className="text-[15px] leading-[1.6] text-[var(--ink-body)] m-0 mt-3.5 max-w-[640px] text-pretty">
-                    {p.desc}
-                  </p>
-                  <div className="flex gap-2.5 flex-wrap mt-4">
-                    {p.meta.map((m) => (
-                      <Tag key={m.k} tone="soft">
-                        <span className="text-[var(--ink-ghost)]">{m.k}</span>
-                        &nbsp;{m.v}
-                      </Tag>
-                    ))}
-                  </div>
-                  <a
+                <h3 className="font-[family-name:var(--font-serif)] font-normal text-[clamp(26px,2.6vw,32px)] leading-[1.1] m-0 mt-3 text-[var(--ink-deep)]">
+                  {p.title}
+                </h3>
+                <p className="text-[18px] leading-[1.45] text-[var(--ink-deep)] m-0 mt-3.5 border-l-[3px] border-[var(--blue)] pl-3.5 text-pretty">
+                  {p.question}
+                </p>
+                <p className="text-[15px] leading-[1.6] text-[var(--ink-body)] m-0 mt-3.5 text-pretty">
+                  {p.desc}
+                </p>
+                <div className="flex gap-2.5 flex-wrap mt-4 mb-6">
+                  {p.meta.map((m) => (
+                    <Tag key={m.k} tone="soft">
+                      <span className="text-[var(--ink-ghost)]">{m.k}</span>
+                      &nbsp;{m.v}
+                    </Tag>
+                  ))}
+                </div>
+                <div className="mt-auto pt-5 border-t border-[var(--line-warm-soft)] flex gap-x-[18px] gap-y-3 flex-wrap items-center">
+                  <Button
                     href={`/hoops-lab/play/${p.id}`}
-                    className="inline-block mt-5 font-[family-name:var(--font-mono)] text-[12px] tracking-[var(--ls-label)] text-[var(--ink)] no-underline pb-[3px] border-b border-[var(--ink)] transition-colors duration-200 hover:text-[var(--blue)] hover:border-[var(--blue)]"
+                    variant="secondary"
                   >
-                    See its place in the arena <span aria-hidden>→</span>
-                  </a>
+                    Look around {p.room}
+                  </Button>
+                  <ReadAction href={articles[p.id]} />
                 </div>
               </div>
             </Card>

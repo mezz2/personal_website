@@ -12,17 +12,11 @@ import {
   InputsFigure,
   ShotProvider,
 } from "@/components/hoops-lab/shot-lab";
-import { isPostVisible, type PostMeta } from "@/lib/post-meta";
+import { ARTICLES, articleHref } from "@/lib/hoops-lab/articles";
 
-const post: PostMeta = {
-  title: "Shot Quality Model",
-  date: "2026-12-27",
-  draft: true,
-  summary:
-    "How much better or worse is a player shooting than expected, given shot difficulty? A draft write-up of an expected field goal model.",
-};
-
-const isVisible = isPostVisible(post, process.env.NODE_ENV === "production");
+const post = ARTICLES["shot-quality"]!;
+const isVisible =
+  articleHref("shot-quality", process.env.NODE_ENV === "production") !== null;
 
 export function generateMetadata(): Metadata {
   if (!isVisible) notFound();
@@ -73,32 +67,12 @@ export default function ShotQuality() {
 
   return (
     <main className="max-w-[var(--content-max)] mx-auto px-[var(--pad-gutter)] pt-12 pb-[clamp(80px,10vw,140px)]">
-      <div className="flex items-center justify-between gap-4 mb-10">
-        <Link
-          href="/hoops-lab"
-          className={`${label} text-[var(--ink-muted)] hover:text-[var(--blue)] transition-colors`}
-        >
-          ← Hoops Lab
-        </Link>
-        <div
-          role="group"
-          aria-label="View"
-          className={`${label} flex gap-0.5 p-[3px] rounded-[var(--radius-pill)] bg-[var(--surface-sunken)] border border-[var(--line)]`}
-        >
-          <span
-            aria-current="true"
-            className="px-4 py-2.5 rounded-[var(--radius-pill)] bg-[var(--ink)] text-white"
-          >
-            Read
-          </span>
-          <a
-            href="/hoops-lab/play/shot-quality"
-            className="px-4 py-2.5 rounded-[var(--radius-pill)] text-[var(--ink-muted)] no-underline hover:text-[var(--blue)] transition-colors"
-          >
-            Play
-          </a>
-        </div>
-      </div>
+      <Link
+        href="/hoops-lab"
+        className={`${label} inline-block mb-10 text-[var(--ink-muted)] hover:text-[var(--blue)] transition-colors`}
+      >
+        ← Hoops Lab
+      </Link>
 
       <article>
         <header className="mb-[clamp(36px,5vw,56px)]">
