@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { VERSION } from "@/public/arena/assets.js";
+import { ROOMS } from "./rooms";
 
 const root = join(process.cwd(), "public/arena");
 const read = (path: string) => readFileSync(join(root, path));
@@ -17,6 +18,14 @@ describe("arena files", () => {
     expect(VERSION, "Set VERSION in public/arena/assets.js to this value").toBe(
       hash.digest("hex").slice(0, 10),
     );
+  });
+
+  it("gives every model in the arena its own path", () => {
+    const models = read("app.js").toString().split("export const MODELS")[1];
+    const ids = [...models.split("\n];")[0].matchAll(/\bid: "([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(ids).toEqual([...ROOMS]);
   });
 
   it("loads nothing from other sites", () => {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   CalibrationFigure,
@@ -11,12 +12,21 @@ import {
   InputsFigure,
   ShotProvider,
 } from "@/components/hoops-lab/shot-lab";
+import { isPostVisible, type PostMeta } from "@/lib/post-meta";
 
-export const metadata: Metadata = {
+const post: PostMeta = {
   title: "Shot Quality Model",
-  description:
+  date: "2026-12-27",
+  draft: true,
+  summary:
     "How much better or worse is a player shooting than expected, given shot difficulty? A draft write-up of an expected field goal model.",
 };
+
+const isVisible = isPostVisible(post, process.env.NODE_ENV === "production");
+
+export const metadata: Metadata = isVisible
+  ? { title: post.title, description: post.summary }
+  : {};
 
 const prose =
   "text-[18px] leading-[1.7] text-[var(--ink-body)] m-0 mb-4 max-w-[62ch] text-pretty";
@@ -58,6 +68,8 @@ function Section({
 }
 
 export default function ShotQuality() {
+  if (!isVisible) notFound();
+
   return (
     <main className="max-w-[var(--content-max)] mx-auto px-[var(--pad-gutter)] pt-12 pb-[clamp(80px,10vw,140px)]">
       <div className="flex items-center justify-between gap-4 mb-10">
@@ -79,7 +91,7 @@ export default function ShotQuality() {
             Read
           </span>
           <a
-            href="/hoops-lab/play#shot-quality"
+            href="/hoops-lab/play/shot-quality"
             className="px-4 py-2.5 rounded-[var(--radius-pill)] text-[var(--ink-muted)] no-underline hover:text-[var(--blue)] transition-colors"
           >
             Play

@@ -22,7 +22,6 @@ export async function createRoomsB(ctx) {
   await import("./rooms-b-draft.js")
     .then((m) => add("draft-projection", m.createDraft))
     .catch((e) => console.error("[rooms-b draft]", e));
-  let active = null;
   ctx.ticks.push((dt, t) => {
     if (!group.visible) return;
     const x = ctx.cam.position.x,
@@ -44,7 +43,6 @@ export async function createRoomsB(ctx) {
     group,
     rooms,
     setActive(id) {
-      active = id;
       for (const [k, p] of Object.entries(parts))
         if (k !== id) p.setArrived(false);
     },

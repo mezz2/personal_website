@@ -10,8 +10,7 @@ const FT = 0.3048,
   RIM = new T.Vector3(12.75, 0, 3.04),
   RB = 0.119,
   RR = 0.2366,
-  G = 9.81,
-  EYE = new T.Vector3(0, 0, 3.2);
+  G = 9.81;
 const V = (x, y, z) => new T.Vector3(x, y, z);
 export const shotPos = (s) =>
   V(
@@ -42,17 +41,6 @@ export const PLAN = {
     "draft-projection": 26,
   },
 };
-const LINKS = [
-  ["shot-quality", "game-prediction"],
-  ["shot-quality", "trade-value"],
-  ["game-prediction", "trade-value"],
-  ["play-clustering", "game-prediction"],
-  ["play-clustering", "trade-value"],
-  ["shot-quality", "draft-projection"],
-  ["game-prediction", "draft-projection"],
-  ["trade-value", "draft-projection"],
-  ["play-clustering", "draft-projection"],
-];
 const OVER = { cam: V(1.2, -16.5, 8.8), look: V(0, 6, 5.9) };
 
 export async function createArena(
@@ -626,7 +614,7 @@ export async function createArena(
       x.fillStyle = "#ff8c2e";
       x.fillText("HOOPS LAB", 16, 17);
       x.fillStyle = "#ffe9d2";
-      x.fillText("READ THE MODEL", 240, 17);
+      x.fillText("GUESS THE SHOT", 240, 17);
       x.fillStyle = "#ff8c2e";
       x.fillText("BEAT THE MODEL", 560, 17);
       x.fillStyle = "#6fb1ff";
@@ -703,7 +691,6 @@ export async function createArena(
             z + H + 1.25 + i * 0.33,
           );
           b.rotation.x = sy * (0.1 + i * 0.1);
-          b.rotation.z = Math.atan2(sy, sx) * 0.0;
         }
         const c = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 17, 6), tr);
         c.rotation.x = Math.PI / 2;
@@ -1042,7 +1029,6 @@ export async function createArena(
   let on = false,
     raf = 0,
     last = 0,
-    slow = 0,
     frames = 0,
     tier = 0;
   const onFrame = [];
@@ -1423,7 +1409,6 @@ export async function createArena(
       on = true;
       size();
       last = performance.now();
-      slow = 0;
       raf = requestAnimationFrame(loop);
     },
     stop() {
@@ -1472,7 +1457,6 @@ export async function createArena(
       U.house.value = 0.8;
       return toCourt(q.cam, q.look, 2, 54);
     },
-    highlight() {},
     board,
     mark(s) {
       mark(s);

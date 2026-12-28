@@ -45,10 +45,10 @@ components/
   ui/ — design-system primitives
   navbar.tsx, landing/*, basketball-hero.tsx, projects-section.tsx
   shelf-row.tsx, book-detail-panel.tsx
-  hoops-lab/ — charts for the Shot Quality article
+  hoops-lab/ — charts for a draft page that only opens in `npm run dev`
 
-public/arena/ — the 3D arena at /hoops-lab/play (plain ES modules, see docs/arena.md)
-lib/hoops-lab/ — typed access to the arena's model and saved results
+public/arena/ — the 3D arena at /hoops-lab/play and /hoops-lab/play/<room> (plain ES modules, see docs/arena.md)
+lib/hoops-lab/ — the room list, and typed access to the arena's model and saved results
 
 styles/tokens/ — colors, typography, spacing, effects
 ```

@@ -231,7 +231,7 @@ export function CourtFigure() {
           </select>
         </label>
       </div>
-      <Button size="lg" href="/hoops-lab/play#shot-quality" onClick={sendShot}>
+      <Button size="lg" href="/hoops-lab/play/shot-quality" onClick={sendShot}>
         Take this shot in the arena
       </Button>
     </Figure>

@@ -1,10 +1,20 @@
-// The play side of Hoops Lab, served at /hoops-lab/play. The article it links to is a normal page of the site.
-import { predict, TYPES, round, byId, zone, loss, mean } from "./model.js";
+// The Hoops Lab arena. /hoops-lab/play is the whole building and /hoops-lab/play/<model id> is that model's room.
+import {
+  PLACEHOLDER,
+  predict,
+  TYPES,
+  round,
+  byId,
+  zone,
+  loss,
+  mean,
+} from "./model.js";
 
 const $ = (i) => document.getElementById(i),
   pct = (p) => Math.round(p * 100) + "%",
   reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
 // status: 'live' lights a place up. Change one word here when a model ships.
+// The ids are also the paths, so keep them in step with lib/hoops-lab/rooms.ts.
 export const MODELS = [
   {
     id: "shot-quality",
@@ -65,12 +75,11 @@ export const MODELS = [
   },
 ];
 const model = (id) => MODELS.find((m) => m.id === id);
-const ARTICLE = "/hoops-lab/shot-quality",
-  read = (id) =>
-    !id ? "/hoops-lab" : id === "shot-quality" ? ARTICLE : `/hoops-lab#${id}`;
+const HOME = "/hoops-lab/play",
+  pathTo = (id) => (id ? `${HOME}/${id}` : HOME);
 
 // ---------- saved results (this browser only)
-// The article reads the same key (lib/hoops-lab/results.ts).
+// lib/hoops-lab/results.ts reads the same key.
 const KEY = "hoopslab-v1";
 let S;
 function restore() {
@@ -83,8 +92,11 @@ function restore() {
         cur:
           v.cur &&
           Array.isArray(v.cur.ids) &&
+          v.cur.ids.length === 10 &&
           v.cur.ids.every(byId) &&
-          Array.isArray(v.cur.g)
+          Array.isArray(v.cur.g) &&
+          v.cur.g.length <= 10 &&
+          v.cur.g.every((g) => g >= 0 && g <= 1)
             ? v.cur
             : null,
       };
@@ -102,35 +114,42 @@ const rows = (a) =>
     return { g: x.g, m: predict(s).p, y: s.made, s };
   });
 
-// ---------- routing: no hash is the whole arena, #<model> is that model's place
+// ---------- routing
 let where = null,
   practice = null;
+const STOPS = [{ id: "", name: "Whole arena" }, ...MODELS];
+$("tabs").innerHTML = STOPS.map(
+  (x) => `<a href="${pathTo(x.id)}">${x.name}</a>`,
+).join("");
+$("pick").innerHTML = STOPS.map(
+  (x) => `<option value="${x.id}">${x.name}</option>`,
+).join("");
 function route() {
-  const h = location.hash.slice(1);
-  where = model(h) ? h : null;
-  $("mRead").href = read(where);
-  $("mPlay").href = `#${where || ""}`;
-  $("tabs").innerHTML = [{ id: "", name: "Whole arena" }, ...MODELS]
-    .map(
-      (x) =>
-        `<a href="#${x.id}"${x.id === (where || "") ? ' aria-current="page"' : ""}>${x.name}</a>`,
-    )
-    .join("");
-  $("pick").innerHTML =
-    '<option value="">Whole arena</option>' +
-    MODELS.map(
-      (x) =>
-        `<option value="${x.id}"${x.id === where ? " selected" : ""}>${x.name}</option>`,
-    ).join("");
-  document.title = `${where ? model(where).name : "Arena"} · Hoops Lab`;
+  const id = location.pathname.slice(HOME.length + 1);
+  where = model(id) ? id : null;
+  for (const a of $("tabs").children)
+    if (a.pathname === pathTo(where)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  $("pick").value = where || "";
+  $("notice").textContent =
+    where && where !== "shot-quality"
+      ? "Sample values, not real data"
+      : PLACEHOLDER
+        ? "Placeholder model, simulated shots"
+        : "";
+  document.title = `${where ? model(where).name : "Arena"} · Hoops Lab · Riley Meredith`;
   practice = sent() || practice;
   enter();
 }
-$("pick").onchange = (e) => {
+// Moving on also drops an open practice shot.
+function visit(path) {
+  if (path === location.pathname && !practice) return;
   practice = null;
-  location.hash = e.target.value;
-};
-// A shot sent over from the article, used once.
+  if (path !== location.pathname) history.pushState(null, "", path);
+  route();
+}
+$("pick").onchange = (e) => visit(pathTo(e.target.value));
+// A practice shot left in sessionStorage by another page of the site, used once.
 function sent() {
   try {
     const v = sessionStorage.getItem("hoopslab-try");
@@ -177,8 +196,8 @@ const inset = () => {
     w = innerWidth;
   arena.inset(
     w > 860
-      ? { right: 400, top: 60 }
-      : { bottom: Math.min(r.height, innerHeight * 0.62), top: 60 },
+      ? { right: 400, top: 88 }
+      : { bottom: Math.min(r.height, innerHeight * 0.62), top: 88 },
   );
 };
 const show = (html, bind) => {
@@ -187,7 +206,9 @@ const show = (html, bind) => {
   for (const [i, f] of Object.entries(bind || {})) if ($(i)) $(i).onclick = f;
   inset();
 };
+let entries = 0;
 async function enter() {
+  const entry = ++entries;
   if (!arena) {
     $("load").hidden = false;
     loading ||= import("./core.js")
@@ -215,7 +236,6 @@ async function enter() {
         clear() {},
         overview() {},
         async place() {},
-        highlight() {},
         board() {},
         mark() {},
         unmark() {},
@@ -228,10 +248,11 @@ async function enter() {
       $("loadt").textContent =
         "3D could not start in this browser. You can still play below.";
       $("loadb").hidden = true;
-      $("load").style.cssText = "align-content:start;padding-top:100px";
+      $("load").classList.add("flat");
     }
     if (!arena.flat) $("load").hidden = true;
   }
+  if (entry !== entries) return;
   arena.start();
   if (soundOn) arena.ctx.fx.sound("on");
   tok++;
@@ -269,12 +290,8 @@ function labels(project) {
     box.innerHTML =
       MODELS.map(
         (m, i) =>
-          `<a class="pin ${m.status}" href="#${m.id}" data-id="${m.id}" aria-label="${m.name}: ${m.label}">${i + 1} <span>${m.name}</span><small>${m.status === "live" ? "Play" : "Planned"}</small></a>`,
+          `<a class="pin ${m.status}" href="${pathTo(m.id)}" data-id="${m.id}" aria-label="${m.name}: ${m.label}">${i + 1} <span>${m.name}</span><small>${m.status === "live" ? "Play" : "Planned"}</small></a>`,
       ).join("") + '<div class="tag h"></div><div class="tag d"></div>';
-    box.querySelectorAll(".pin").forEach((p) => {
-      p.onmouseenter = p.onfocus = () => arena.highlight(p.dataset.id);
-      p.onmouseleave = p.onblur = () => arena.highlight(null);
-    });
   }
   const over = arena?.mode === "arena",
     W = innerWidth,
@@ -290,7 +307,7 @@ function labels(project) {
     const w = wide(p),
       free = W > 860 ? W - 412 : W;
     let x = Math.max(8, Math.min(free - w - 8, q.x - w / 2)),
-      y = Math.max(66, Math.min((W > 860 ? H : H - panelH) - 52, q.y - 22));
+      y = Math.max(94, Math.min((W > 860 ? H : H - panelH) - 52, q.y - 22));
     for (const u of used)
       if (Math.abs(u.y - y) < 48 && x < u.x + u.w + 6 && x + w + 6 > u.x)
         y = u.y + 50;
@@ -327,7 +344,7 @@ function labels(project) {
     b.style.display = v ? "" : "none";
     if (v) {
       const w = wide(b),
-        y = Math.max(66, Math.min((W > 860 ? H : H - panelH) - 50, q.y - 22));
+        y = Math.max(94, Math.min((W > 860 ? H : H - panelH) - 50, q.y - 22));
       b.style.transform = `translate(${Math.max(8, Math.min((W > 860 ? W - 412 : W) - w - 8, q.x - w / 2))}px,${y}px)`;
     }
   });
@@ -340,7 +357,7 @@ function labels(project) {
       if (t.textContent !== g.text) t.textContent = g.text;
       const w = wide(t),
         x = Math.max(6, Math.min(W - w - 6, q.x - w / 2));
-      let y = Math.max(66, q.y - 14);
+      let y = Math.max(94, q.y - 14);
       if (
         lastTag &&
         Math.abs(lastTag.y - y) < 36 &&
@@ -357,7 +374,7 @@ function overview() {
   arena.unmark();
   arena.overview();
   show(
-    `<h2>PICK A MODEL</h2><p>Each model has its own place in the building. Play the court now, or walk down the tunnel and look round the rooms being built.</p><div class="row"><a class="btn or" href="#shot-quality">Play Shot Quality</a></div>`,
+    `<h2>PICK A MODEL</h2><p>Each model has its own place in the building. Play the court now, or walk down the tunnel and look round the rooms being built.</p><div class="row"><a class="btn or" href="${pathTo("shot-quality")}">Play Shot Quality</a></div>`,
   );
 }
 async function station(m) {
@@ -379,7 +396,7 @@ async function station(m) {
   const r = arena.room;
   hot = r?.hot || [];
   show(
-    `<h2>${m.place.toUpperCase()}</h2><h3>${m.full}</h3><p>${m.q}</p><div id="hots"></div><p class="long"><b>What you will do here.</b> ${m.play}</p>${hot.length ? '<p class="long">For now, try the preview in the room. It uses sample values.</p>' : ""}<p class="fine" style="margin:0 0 16px!important">${m.label}. ${m.b}.</p><div class="row"><a class="btn or" href="${read(m.id)}">Read the plan</a><a class="btn line" href="#${n.id}">Next: ${n.name}</a></div>`,
+    `<h2>${m.place.toUpperCase()}</h2><h3>${m.full}</h3><p>${m.q}</p><div id="hots"></div><p class="long"><b>What you will do here.</b> ${m.play}</p>${hot.length ? '<p class="long">For now, try the preview in the room. It uses sample values.</p>' : ""}<p class="fine" style="margin:0 0 16px!important">${m.label}. ${m.b}.</p><div class="row"><a class="btn or" href="/hoops-lab#${m.id}">Read the plan</a><a class="btn line" href="${pathTo(n.id)}">Next: ${n.name}</a></div>`,
   );
 }
 const facts = (s) =>
@@ -420,6 +437,15 @@ function redraw(c) {
   arena.unmark();
   c.ids.slice(0, c.g.length).forEach((id) => arena.mark(byId(id)));
 }
+function newRound() {
+  S.cur = {
+    ids: round(new Set(S.done.slice(-40).map((x) => x.id))),
+    g: [],
+  };
+  save();
+  arena.unmark();
+  ask();
+}
 function game() {
   if (S.cur && S.cur.g.length >= 10)
     return results(S.cur.ids.map((id, i) => ({ id, g: S.cur.g[i] })));
@@ -435,27 +461,19 @@ function game() {
     ["MODEL", 108, 40, "#6fb1ff"],
   ]);
   show(
-    `<h2>YOU VS THE MODEL</h2><p>Ten shots. For each one, say how likely it is to go in. Then the model shows its number and the ball goes up.</p><p>You are scored on how good your probabilities were, not on makes and misses. Being sure and wrong costs the most. Lowest score wins.</p><div class="row"><button class="btn or" id="go">Start</button><a class="btn line" href="${ARTICLE}">Read first</a></div>${NOTE}`,
-    {
-      go: () => {
-        S.cur = {
-          ids: round(new Set(S.done.slice(-40).map((x) => x.id))),
-          g: [],
-        };
-        save();
-        ask();
-      },
-    },
+    `<h2>YOU VS THE MODEL</h2><p>Ten shots. For each one, say how likely it is to go in. Then the model shows its number and the ball goes up.</p><p>You are scored on how good your probabilities were, not on makes and misses. Being sure and wrong costs the most. Lowest score wins.</p><div class="row"><button class="btn or" id="go">Start</button></div>${NOTE}`,
+    { go: newRound },
   );
 }
 const LAST = { v: 50 };
 function guessUI(extra) {
-  return `<div class="guess"><label for="gs">Chance it goes in</label><output id="go2">${LAST.v}%</output></div><input type="range" id="gs" min="1" max="99" value="${LAST.v}">${extra}`;
+  return `<div class="guess"><label for="gs">Chance it goes in</label><output id="go2" aria-live="off">${LAST.v}%</output></div><input type="range" id="gs" min="1" max="99" value="${LAST.v}" aria-valuetext="${LAST.v}%">${extra}`;
 }
 const wire = () => {
   $("gs").oninput = (e) => {
     LAST.v = +e.target.value;
     $("go2").textContent = LAST.v + "%";
+    e.target.setAttribute("aria-valuetext", LAST.v + "%");
   };
   $("gs").onkeydown = (e) => {
     if (e.key === "Enter") $("lock")?.click();
@@ -483,7 +501,7 @@ function ask() {
   aim(s);
   hud(c);
   show(
-    `${pips(c, i)}<h3 style="margin-bottom:12px">Shot ${i + 1} of 10: ${zone(s).toLowerCase()}</h3>${facts(s)}${guessUI('<button class="btn or" id="lock" style="width:100%;margin-top:6px">Lock it in</button>')}${i ? "" : NOTE}`,
+    `${pips(c, i)}<h3 style="margin-bottom:12px">Shot ${i + 1} of 10: ${zone(s).toLowerCase()}</h3>${facts(s)}${guessUI('<button class="btn or" id="lock" style="width:100%;margin-top:6px">Lock it in</button>')}`,
     { lock: () => lock(s) },
   );
   wire();
@@ -525,7 +543,7 @@ async function lock(s) {
     last = c.g.length === 10;
   hud(c);
   show(
-    `${pips(c, 99)}<p class="res ${s.made ? "in" : "out"}">${s.made ? "IT WENT IN" : "MISSED"}</p>${vs(g, m)}<p>${r} Your penalty was ${a.toFixed(2)}, the model's was ${b.toFixed(2)}.</p><details style="margin-bottom:16px"><summary style="cursor:pointer;min-height:32px">Why did the model say ${pct(m)}?</summary><div class="bars">${partBars(predict(s).parts)}</div><a href="${ARTICLE}#inputs">Read how this works</a></details><button class="btn or" id="nx" style="width:100%">${last ? "See your results" : "Next shot"}</button>`,
+    `${pips(c, 99)}<p class="res ${s.made ? "in" : "out"}">${s.made ? "IT WENT IN" : "MISSED"}</p>${vs(g, m)}<p>${r} Your penalty was ${a.toFixed(2)}, the model's was ${b.toFixed(2)}.</p><details style="margin-bottom:16px"><summary style="cursor:pointer;min-height:32px">Why did the model say ${pct(m)}?</summary><div class="bars">${partBars(predict(s).parts)}</div></details><button class="btn or" id="nx" style="width:100%">${last ? "See your results" : "Next shot"}</button>`,
     { nx: () => (last ? game() : ask()) },
   );
   $("nx").focus({ preventScroll: true });
@@ -546,28 +564,17 @@ function results(cur) {
     [`${y.toFixed(3)} V ${m.toFixed(3)}`, 104, 16, "#fff0e1"],
   ]);
   show(
-    `<h2>${w}</h2><div class="sum"><div><span>You</span><b style="color:#ff8c2e">${y.toFixed(3)}</b></div><div><span>Model</span><b style="color:#6fb1ff">${m.toFixed(3)}</b></div><div><span>Always 50%</span><b>0.693</b></div></div><p>Average log loss, lower is better. You were closer on ${cl} of 10 shots, and ${r.filter((x) => x.y).length} went in.</p><p>Ten shots is mostly luck. Your calibration builds up in the article as you play more.</p><div class="row"><button class="btn or" id="again">Play again</button><a class="btn line" href="${ARTICLE}#calibration" id="seeit">See my chart</a></div><p class="fine">On the court: red hexes went in, blue missed. Placeholder model, simulated shots.</p>`,
+    `<h2>${w}</h2><div class="sum"><div><span>You</span><b style="color:#ff8c2e">${y.toFixed(3)}</b></div><div><span>Model</span><b style="color:#6fb1ff">${m.toFixed(3)}</b></div><div><span>Always 50%</span><b>0.693</b></div></div><p>Average log loss, lower is better. You were closer on ${cl} of 10 shots, and ${r.filter((x) => x.y).length} went in.</p><p>Ten shots is mostly luck, so play a few rounds before you trust the score.</p><div class="row"><button class="btn or" id="again">Play again</button><a class="btn line" href="${HOME}" id="leave">Whole arena</a></div><p class="fine">On the court: red hexes went in, blue missed. Placeholder model, simulated shots.</p>`,
     {
-      again: () => {
-        S.cur = null;
-        save();
-        $("panel").innerHTML = "";
-        S.cur = {
-          ids: round(new Set(S.done.slice(-40).map((x) => x.id))),
-          g: [],
-        };
-        save();
-        arena.unmark();
-        ask();
-      },
-      seeit: () => {
+      again: newRound,
+      leave: () => {
         S.cur = null;
         save();
       },
     },
   );
 }
-// a shot sent over from the article: practice only, never scored
+// practice only, never scored
 function tryShot() {
   const s = practice;
   arena.unmark();
@@ -579,7 +586,7 @@ function tryShot() {
   const m = predict(s).p;
   const ui = (made) => {
     show(
-      `${made == null ? '<h3 style="margin-bottom:12px">Your shot from the article</h3>' : `<p class="res ${made ? "in" : "out"}">${made ? "IT WENT IN" : "MISSED"}</p>`}${facts(s)}<div class="vs"><div><span>Model</span><i style="--k:#4a9bff;--w:${m * 100}%"></i><b>${pct(m)}</b></div></div><div class="row"><button class="btn or" id="sh">${made == null ? "Shoot" : "Shoot again"}</button><a class="btn line" href="${ARTICLE}#why">Back to article</a></div><button class="btn line" id="gm" style="width:100%;margin-top:10px">Play the scored game</button>`,
+      `${made == null ? '<h3 style="margin-bottom:12px">Your shot</h3>' : `<p class="res ${made ? "in" : "out"}">${made ? "IT WENT IN" : "MISSED"}</p>`}${facts(s)}<div class="vs"><div><span>Model</span><i style="--k:#4a9bff;--w:${m * 100}%"></i><b>${pct(m)}</b></div></div><div class="row"><button class="btn or" id="sh">${made == null ? "Shoot" : "Shoot again"}</button><button class="btn line" id="gm">Play the scored game</button></div>`,
       {
         sh: fire,
         gm: () => {
@@ -629,6 +636,7 @@ addEventListener("keydown", (e) => {
     (e.key !== "f" && e.key !== "F") ||
     e.metaKey ||
     e.ctrlKey ||
+    e.target === $("pick") ||
     !arena?.perf
   )
     return;
@@ -653,14 +661,29 @@ addEventListener("pageshow", (e) => {
   }
 }); // the back button can bring this page back with old results
 addEventListener("resize", inset);
-addEventListener("hashchange", route);
+addEventListener("popstate", () => {
+  practice = null;
+  route();
+});
 addEventListener("visibilitychange", () => {
   if (arena) document.hidden ? arena.stop() : arena.start();
 });
-// moving to another place with a practice shot open drops it
+// Links to other rooms change the address without reloading the arena.
 document.addEventListener("click", (e) => {
-  const a = e.target.closest?.(".top a,.pin");
-  if (a) practice = null;
+  const a = e.target.closest?.("a");
+  if (
+    !a ||
+    e.button ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey ||
+    !STOPS.some((x) => a.pathname === pathTo(x.id))
+  )
+    return;
+  e.preventDefault();
+  visit(a.pathname);
+  if (!a.closest(".top")) P.focus({ preventScroll: true }); // the link just went away
 });
 route();
 window.hoopsLab = {

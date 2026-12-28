@@ -146,7 +146,7 @@ export function CalibrationSummary({ className }: { className?: string }) {
           : "Play ten shots in the arena and your own dots appear here, next to the model."}
       </p>
       <div className="flex flex-wrap gap-2.5">
-        <Button size="lg" href="/hoops-lab/play#shot-quality">
+        <Button size="lg" href="/hoops-lab/play/shot-quality">
           {calls.length ? "Add ten more shots" : "Play ten shots"}
         </Button>
         {calls.length ? (

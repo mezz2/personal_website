@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Badge, Button, Card, Kicker, MetaTile, Tag, TextLink } from "@/components/ui";
+import type { Room } from "@/lib/hoops-lab/rooms";
 
 type Meta = { k: string; v: string };
 type Project = {
-  id: string;
+  id: Room;
   n: string;
   title: string;
   tag: string;
@@ -33,10 +34,7 @@ const PROJECTS: Project[] = [
       { k: "Metric", v: "Log loss + calibration" },
       { k: "Target", v: "4 weeks to v1" },
     ],
-    links: [
-      { label: "Read the draft", href: "/hoops-lab/shot-quality" },
-      { label: "Notebook" },
-    ],
+    links: [{ label: "Notebook" }, { label: "Write-up" }],
   },
   {
     id: "game-prediction",
@@ -321,7 +319,7 @@ export default function ProjectsSection() {
               ))}
             </div>
             <div className="flex gap-[18px] flex-wrap mt-[22px] items-center">
-              <Button href="/hoops-lab/play#shot-quality">
+              <Button href="/hoops-lab/play/shot-quality">
                 Play against the model
               </Button>
               {featured.links.map((l) =>
@@ -419,7 +417,7 @@ export default function ProjectsSection() {
                     ))}
                   </div>
                   <a
-                    href={`/hoops-lab/play#${p.id}`}
+                    href={`/hoops-lab/play/${p.id}`}
                     className="inline-block mt-5 font-[family-name:var(--font-mono)] text-[12px] tracking-[var(--ls-label)] text-[var(--ink)] no-underline pb-[3px] border-b border-[var(--ink)] transition-colors duration-200 hover:text-[var(--blue)] hover:border-[var(--blue)]"
                   >
                     See its place in the arena <span aria-hidden>→</span>

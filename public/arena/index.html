@@ -2,11 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Arena · Hoops Lab</title>
+    <title>Arena · Hoops Lab · Riley Meredith</title>
     <meta
       name="description"
-      content="Walk into the Hoops Lab arena and guess shot chances against an expected field goal model."
+      content="Walk into the Hoops Lab arena and guess shot chances against a placeholder model. All shots are simulated."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Riley Meredith" />
+    <meta property="og:title" content="Hoops Lab arena" />
+    <meta
+      property="og:description"
+      content="Guess shot chances against a placeholder model. All shots are simulated."
+    />
+    <meta property="og:url" content="https://rileymezz.com/hoops-lab/play" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
@@ -150,28 +158,7 @@
         border-radius: 6px;
         font-size: 16px;
       }
-      .mode {
-        display: flex;
-        flex: none;
-        padding: 3px;
-        border-radius: 999px;
-        background: #ffffff24;
-        gap: 2px;
-      }
-      .mode a {
-        display: grid;
-        place-items: center;
-        height: 38px;
-        padding: 0 18px;
-        border-radius: 999px;
-        text-decoration: none;
-        color: #e8e0d4;
-      }
-      .mode a[aria-current] {
-        background: var(--or);
-        color: #190b00;
-      }
-      @media (max-width: 1320px) {
+      @media (max-width: 1180px) {
         .top nav {
           display: none;
         }
@@ -191,11 +178,35 @@
           padding: 0 12px;
         }
         .top .home {
-          display: none;
+          font-size: 13px;
         }
-        .mode a {
-          padding: 0 13px;
+      }
+      .notice {
+        position: fixed;
+        inset: 60px 0 auto;
+        z-index: 20;
+        height: 28px;
+        margin: 0;
+        padding: 0 max(20px, 2.5vw);
+        background: #08080ce6;
+        color: #e8e0d4;
+        font: 13px/28px var(--mono);
+      }
+      .notice:empty {
+        display: none;
+      }
+      @media (max-width: 560px) {
+        .notice {
+          padding: 0 12px;
         }
+      }
+      .hidden-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .btn {
         display: inline-grid;
@@ -329,6 +340,12 @@
         width: var(--p, 0%);
         background: var(--or);
       }
+      #load.flat {
+        align-content: start;
+        padding-top: 110px;
+        background: none;
+        pointer-events: none;
+      }
       #pins {
         position: absolute;
         inset: 0;
@@ -389,7 +406,7 @@
       #fps {
         position: absolute;
         left: 12px;
-        top: 68px;
+        top: 96px;
         font: 600 13px/1 var(--mono);
         background: #08080ce0;
         border-radius: 4px;
@@ -458,7 +475,7 @@
         right: 24px;
         bottom: 24px;
         width: 380px;
-        max-height: calc(100% - 100px);
+        max-height: calc(100% - 128px);
         overflow: auto;
         background: #0d0c12f2;
         border-radius: 12px;
@@ -603,7 +620,7 @@
           left: 12px;
           right: 12px;
           bottom: auto;
-          top: 72px;
+          top: 100px;
           max-width: none;
         }
         #panel.slim {
@@ -656,18 +673,16 @@
         aria-label="Choose a place in the arena"
       ></select>
       <button id="snd" aria-pressed="false">Sound off</button>
-      <div class="mode" role="group" aria-label="View">
-        <a id="mRead" href="/hoops-lab">Read</a
-        ><a href="/hoops-lab/play" aria-current="true" id="mPlay">Play</a>
-      </div>
     </header>
+    <p class="notice" id="notice"></p>
     <main>
+      <h1 class="hidden-title">Hoops Lab arena</h1>
       <div id="stage">
-        <canvas id="gl" aria-label="3D basketball arena"></canvas>
+        <canvas id="gl" role="img" aria-label="3D basketball arena"></canvas>
         <div id="pins"></div>
         <div id="note" role="status"></div>
         <div id="fps"></div>
-        <section id="panel" aria-live="polite"></section>
+        <section id="panel" tabindex="-1" aria-live="polite"></section>
         <div id="load">
           <span id="loadt">LOADING THE ARENA</span><i id="loadb"></i>
         </div>

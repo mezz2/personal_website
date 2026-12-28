@@ -1,25 +1,40 @@
 # The arena
 
-A 3D arena served at `/hoops-lab/play`. It is plain ES modules in `public/arena/`, with no build step. `next.config.ts` maps the address to `public/arena/index.html`.
+A 3D arena served at `/hoops-lab/play`. It is plain ES modules in `public/arena/`, with no build step.
+
+| Path | Place |
+|---|---|
+| `/hoops-lab/play` | Whole arena |
+| `/hoops-lab/play/shot-quality` | The court, where the game is |
+| `/hoops-lab/play/game-prediction` | Control room |
+| `/hoops-lab/play/trade-value` | Front office |
+| `/hoops-lab/play/play-clustering` | Film room |
+| `/hoops-lab/play/draft-projection` | Draft theatre |
+
+Any other room is a 404. `next.config.ts` serves `public/arena/index.html` at each path, using the list in `lib/hoops-lab/rooms.ts`. `app.js` reads the path to pick the room, and changes it with `history.pushState` so the arena never reloads.
 
 The rest of the site never loads it. Visitors only download it when they open it: about 5 MB for the court, then about 7 MB in the background for the hallway and rooms.
 
 ## Swap in the trained model
 
-`public/arena/model.js` is the only file to replace. The arena and the article both read it.
+`public/arena/model.js` is the only file to replace. `lib/hoops-lab/xfg.ts` reads it too.
 
 Keep these exports:
 
 | Export | What it is |
 |---|---|
 | `predict(shot)` | `{ p, parts }`: the chance, and each input's push in log-odds |
+| `PLACEHOLDER` | `true` shows the "Placeholder model" line under the top bar |
 | `SHOTS` | Shots to guess, each with an `id` and `made` (0 or 1) |
 | `TYPES` | The shot types `predict` accepts |
 | `round`, `byId`, `zone`, `loss`, `mean`, `bins` | Helpers, no change needed |
 
 A shot is `{ dist, angle, def, type, clock }`: feet from the hoop, degrees from straight on (minus is left), feet to the nearest defender, shot type, and seconds on the shot clock.
 
-Then remove the "placeholder" wording in `app.js`, the article page and `components/hoops-lab/`.
+Then:
+
+- Set `PLACEHOLDER` to `false`, and remove the other "placeholder" and "simulated" wording in `app.js`, `index.html`, `components/hoops-lab/` and the draft page.
+- Change `hoopslab-v1` in `app.js` and `lib/hoops-lab/results.ts`. Saved guesses point at shots by `id`, so old ones would be scored against the new shots.
 
 ## Open up another room
 
@@ -59,7 +74,7 @@ Building plan, in metres:
 |---|---|---|
 | `hoopslab-v1` | localStorage | Finished shots and the round in progress |
 | `hoopslab-rung` | localStorage | Last quality step |
-| `hoopslab-try` | sessionStorage | A shot sent from the article |
+| `hoopslab-try` | sessionStorage | A practice shot sent from another page, used once |
 
 Nothing is sent to a server.
 

@@ -446,7 +446,7 @@ export async function createRoomsA(ctx) {
       c.y > 9 && (open["trade-value"].v > 0.01 || inRoom(c, -14));
     flm.group.visible =
       c.y > 9 && (open["play-clustering"].v > 0.01 || inRoom(c, 12));
-    hall.group.visible = c.y < 27.4 || c.y < 34 || true;
+    hall.group.visible = true;
     const h = haze.material.uniforms.a;
     h.value = T.MathUtils.smoothstep(c.y, 14, 20.4) * (c.y < 28 ? 1 : 0);
     haze.visible = h.value > 0.01;

@@ -6,4 +6,4 @@ Built with Next.js, Tailwind, and TypeScript. Dark mode only.
 
 ## Hoops Lab arena
 
-`/hoops-lab/play` is a 3D arena where you guess shot chances against a model. It pairs with the article at `/hoops-lab/shot-quality`. How it works, and how to swap in a trained model: [docs/arena.md](docs/arena.md).
+`/hoops-lab/play` is a 3D arena where you guess shot chances against a model. The model is a placeholder and the shots are simulated. How it works, and how to swap in a trained model: [docs/arena.md](docs/arena.md).
