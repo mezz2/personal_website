@@ -24,9 +24,10 @@ const post: PostMeta = {
 
 const isVisible = isPostVisible(post, process.env.NODE_ENV === "production");
 
-export const metadata: Metadata = isVisible
-  ? { title: post.title, description: post.summary }
-  : {};
+export function generateMetadata(): Metadata {
+  if (!isVisible) notFound();
+  return { title: post.title, description: post.summary };
+}
 
 const prose =
   "text-[18px] leading-[1.7] text-[var(--ink-body)] m-0 mb-4 max-w-[62ch] text-pretty";
